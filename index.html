@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>تقييم تأخر الكلام - المستوى المتقدم: أدوات التقييم وتحليل العينات</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', 'Segoe UI', 'Tahoma', system-ui, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #e8eef4 0%, #d4dee8 100%);
+            min-height: 100vh;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        body.dark {
+            background: linear-gradient(145deg, #0f1724 0%, #1a2538 100%);
+            color: #e2e8f0;
+        }
+
+        /* Glassmorphism Container */
+        .glass-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(12px);
+            border-radius: 32px;
+            padding: 24px 28px;
+            margin-bottom: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+        }
+
+        body.dark .glass-card {
+            background: rgba(20, 30, 45, 0.6);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #1a4d8c, #2d6a9f);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        body.dark h1 {
+            background: linear-gradient(135deg, #7ab3c8, #4a8faf);
+            -webkit-background-clip: text;
+        }
+
+        /* Tabs */
+        .tabs-wrapper {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+        }
+
+        .tab-buttons {
+            flex: 1;
+            display: flex;
+            gap: 14px;
+            background: rgba(0, 0, 0, 0.06);
+            padding: 6px;
+            border-radius: 80px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 14px 24px;
+            border: none;
+            background: rgba(255, 250, 240, 0.7);
+            backdrop-filter: blur(4px);
+            border-radius: 60px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            color: #1e2f3f;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #2c5a7a, #1e3e5c);
+            color: white;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+            transform: scale(1.02);
+        }
+
+        .tab-btn:hover:not(.active) {
+            transform: scale(1.02);
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        body.dark .tab-btn {
+            background: rgba(40, 55, 75, 0.7);
+            color: #cbd5e6;
+        }
+
+        body.dark .tab-btn.active {
+            background: linear-gradient(135deg, #3b7ca0, #255c7a);
+            color: white;
+        }
+
+        /* Progress */
+        .progress-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+
+        .progress-bar-bg {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 40px;
+            height: 12px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #2ecc71, #27ae60);
+            border-radius: 40px;
+            transition: width 0.35s ease;
+        }
+
+        /* Questions Grid */
+        .questions-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .question-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 28px;
+            padding: 22px 26px;
+            transition: all 0.2s;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+        }
+
+        body.dark .question-card {
+            background: rgba(30, 40, 55, 0.85);
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .question-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 18px;
+            padding-right: 16px;
+            border-right: 5px solid #2c7da0;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .option-btn {
+            background: rgba(248, 250, 252, 0.9);
+            border: 1px solid #cbd5e1;
+            border-radius: 60px;
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        body.dark .option-btn {
+            background: rgba(50, 65, 85, 0.8);
+            border-color: #475569;
+            color: #e2e8f0;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            transform: scale(1.01);
+            background: #e2e8f0;
+            border-color: #94a3b8;
+        }
+
+        .option-correct {
+            background: #d1fae5;
+            border-color: #10b981;
+            color: #065f46;
+        }
+
+        .option-wrong {
+            background: #fee2e2;
+            border-color: #ef4444;
+            color: #991b1b;
+        }
+
+        .option-disabled {
+            cursor: not-allowed;
+            opacity: 0.85;
+        }
+
+        .feedback {
+            margin-top: 14px;
+            padding: 14px 18px;
+            border-radius: 20px;
+            background: rgba(0, 0, 0, 0.05);
+            font-size: 0.92rem;
+            line-height: 1.6;
+            border-right: 4px solid #2c7da0;
+        }
+
+        /* Celebration */
+        @keyframes celebratePulse {
+            0% { background-color: rgba(16, 185, 129, 0); transform: scale(1); }
+            30% { background-color: rgba(16, 185, 129, 0.3); transform: scale(1.01); }
+            100% { background-color: rgba(16, 185, 129, 0); transform: scale(1); }
+        }
+
+        .celebrate {
+            animation: celebratePulse 0.6s ease;
+        }
+
+        /* Reports */
+        .report-card {
+            background: linear-gradient(135deg, #ffffff, #f8fafc);
+            border-radius: 28px;
+            padding: 26px;
+            margin-top: 32px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+        }
+
+        body.dark .report-card {
+            background: linear-gradient(135deg, #1e2a3a, #16212e);
+        }
+
+        .flex-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .btn-icon {
+            background: #2c5a7a;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-icon:hover {
+            transform: scale(1.05);
+            background: #1e405c;
+        }
+
+        .reset-btn {
+            background: #b91c1c;
+        }
+
+        .reset-btn:hover {
+            background: #991b1b;
+        }
+
+        @media (max-width: 700px) {
+            .glass-card { padding: 16px; }
+            .question-text { font-size: 1rem; }
+            .option-btn { padding: 10px 14px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="glass-container">
+    <div class="glass-card flex-row">
+        <div>
+            <h1>📋 التقييم المتقدم لتأخر الكلام</h1>
+            <p>أدوات قياس وتحليل العينات اللغوية | 60 سؤالاً تطبيقياً</p>
+        </div>
+        <button id="darkModeToggle" class="btn-icon" style="background:#475569;">🌙 الوضع الليلي</button>
+    </div>
+
+    <div class="tabs-wrapper">
+        <div class="tab-buttons">
+            <button data-chapter="0" class="tab-btn active">📊 الفصل الثالث: اختبارات التقييم (12 اختباراً)</button>
+            <button data-chapter="1" class="tab-btn">🔬 الفصل الرابع: تحليل العينات والنماذج</button>
+        </div>
+        <button id="resetProgressBtn" class="btn-icon reset-btn">🔄 إعادة تعيين الكل</button>
+    </div>
+
+    <div class="glass-card">
+        <div class="progress-stats">
+            <span>📈 التقدم في الفصل</span>
+            <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-bar-bg"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="flex-row" style="margin-top: 12px;">
+            <span>✅ المحلولة: <span id="solvedCount">0</span> / <span id="totalCountSpan">30</span></span>
+            <span>⏳ المتبقية: <span id="remainingCount">30</span></span>
+        </div>
+    </div>
+
+    <div id="questionsContainer"></div>
+    <div id="reportContainer"></div>
+</div>
+
+<script>
+    // ============================================================
+    // الفصل الثالث: 30 سؤالاً عن الاختبارات الـ12 وأساليب جمع العينات
+    // ============================================================
+    const chapter3Questions = [
+        { text: "أثناء تطبيق اختبار الاستقبال السمعي، توقف الفاحص بعد أن أجاب الطفل خطأ في 3 فقرات متتالية. أي إجراء ورد في النص يصف هذه القاعدة؟", options: ["قاعدة الخمس محاولات", "التوقف بعد النجاح في 3 فقرات", "التوقف بعد الفشل في 3 فقرات متتالية", "إعادة الاختبار من البداية"], correct: 2, explanation: "النص ذكر: 'يتوقف الفحص بعد فشل الطفل في 3 فقرات متتالية' لاختبار الاستقبال السمعي، وهذا يمنع إرهاق الطفل." },
+        { text: "في اختبار التعبير اللفظي، يُطلب من الطفل شرح 5 أشياء: مسمار، كرة، مكعب، ملعقة، زر. أي قدرة معرفية لغوية يقيس هذا الاختبار بشكل أساسي؟", options: ["الطلاقة اللفظية فقط", "التسمية والتصنيف الوظيفي والوصف متعدد المعايير", "ذاكرة الأرقام", "فهم القواعد النحوية"], correct: 1, explanation: "معايير التقييم تشمل: الصفة، التصنيف، اللون، الشكل، الوظيفة – أي تحليل دلالي ووظيفي متكامل." },
+        { text: "اختبار التذكر السمعي يعرض سلاسل أرقام تصل إلى 8 أرقام بمعدل رقمين في الثانية. إذا فشل الطفل في إجابتين متتاليتين، ماذا يحدث؟", options: ["يستمر الاختبار حتى 8 أرقام", "يتوقف الاختبار", "يُعرض عليه أرقام ببطء أكثر", "يُحتسب النجاح التلقائي"], correct: 1, explanation: "النص: 'يتوقف بعد فشل الطفل في إجابتين متتاليتين'، وذلك لتحديد الحد الأقصى للذاكرة السمعية." },
+        { text: "يريد أخصائي تقييم قدرة طفل على دمج أصوات منفصلة بفاصل نصف ثانية لتكوين كلمة ذات معنى. أي اختبار احتياطي يجب استخدامه؟", options: ["اختبار الإكمال السمعي", "اختبار التركيب الصوتي", "اختبار التعبير العملي", "اختبار الترابط البصري"], correct: 1, explanation: "اختبار التركيب الصوتي: يطلب من الطفل دمج وتركيب أصوات تُعرض بفاصل زمني (نصف ثانية) لتكوين كلمات ذات معنى." },
+        { text: "في اختبار الترابط السمعي، يُطلب إكمال: 'محمد ولد ومريم ......' أي نوع من الترابط اللغوي يقيسه؟", options: ["ترابط دلالي عشوائي", "ترابط نحوي متجانس (التوافق النحوي والجنس)", "ترابط صوتي", "ترابط بصري مكاني"], correct: 1, explanation: "اختبار الترابط السمعي يفحص إكمال جمل متجانسة في التركيب اللغوي (التوافق النحوي والتصريف)." },
+        { text: "أي الاختبارات التالية يعتمد على عرض أشكال لا معنى لها لمدة 5 ثوانٍ ويتطلب تذكرها بترتيب تسلسلي؟", options: ["التذكر السمعي", "التذكر البصري التسلسلي", "الإكمال البصري", "التركيب الصوتي"], correct: 1, explanation: "اختبار التذكر البصري يختبر الذاكرة البصرية التسلسلية عبر عرض أشكال لا معنى لها لمدة 5 ثوانٍ." },
+        { text: "عند تحليل عينة لغوية، قام الأخصائي بحساب عدد المورفيمات في كلمة 'شربته' فوجد 4 وحدات. أي اتجاه في التحليل البنائي يستخدمه؟", options: ["الاتجاه الوصفي", "الاتجاه الكمي (قياس معدل طول الكلمة)", "التحليل الفونولوجي", "تحليل المحتوى"], correct: 1, explanation: "الاتجاه الكمي يتضمن قياس معدل طول الكلمة بقسمة الصوتيات أو حساب المورفيمات، كما في مثال 'شربته' = 4 وحدات." },
+        { text: "أثناء تحليل عينة طفل، لاحظ الأخصائي أن الطفل يستبدل صوت 'ر' بـ 'ل' باستمرار. أي مستوى تحليل وأي عملية فونولوجية هذه؟", options: ["المحتوى/الاستبدال", "المستوى الصرفي/الإبدال", "التحليل الفونولوجي/الاستبدال", "بناء الجمل/الحذف"], correct: 2, explanation: "العمليات الفونولوجية تشمل 'الاستبدال' وهو استبدال صوت بصوت آخر، ويُحلل ضمن المستوى الفونولوجي." },
+        { text: "ما الفرق الجوهري بين اختبار الإكمال السمعي واختبار الإكمال البصري كما يستخدم في بطارية التقييم؟", options: ["الأول يقيس النحو، الثاني يقيس المفردات", "الأول يعتمد على مدخلات سمعية ناقصة، والثاني على مدخلات بصرية ناقصة", "كلاهما متطابق", "الأول احتياطي والثالث أساسي"], correct: 1, explanation: "الإكمال السمعي: إكمال مفردات ناقصة سمعياً. الإكمال البصري: إدراك وتمييز موضوعات ناقصة بصرياً." },
+        { text: "إذا أراد أخصائي قياس قدرة الطفل على التعبير باستخدام الحركات اليدوية لشرح استخدام أداة، أي اختبار من اختبارات Illinois المناسبة؟", options: ["التعبير اللفظي", "التعبير العملي", "الترابط البصري", "التذكر السمعي"], correct: 1, explanation: "اختبار التعبير العملي يختبر قدرة الطفل على التعبير يدوياً أو عملياً لبيان ما يمكن أداؤه باستخدام أشياء معينة." },
+        { text: "في اختبار الاستقبال البصري، يُطلب من الطفل مطابقة صورة مع صورة أخرى ذات علاقة من بين 4 خيارات. كم عدد الفقرات، ومتى يتوقف الاختبار؟", options: ["30 فقرة، التوقف بعد 3 أخطاء متتالية", "40 فقرة، التوقف بعد 3 إجابات خاطئة متتالية", "50 فقرة، التوقف بعد فقرتين", "42 فقرة، التوقف بعد 4 أخطاء"], correct: 1, explanation: "النص: اختبار الاستقبال البصري مكون من 40 فقرة، ويُوقف الفحص بعد 3 إجابات خاطئة متتالية." },
+        { text: "ما الوظيفة الرئيسية لاستخدام أسلوب 'الافتراض وحل المشكلات' أثناء جمع العينات اللغوية؟", options: ["تقليد الأصوات", "تحفيز التفكير التوليدي واللغة التعبيرية لحل مشكلة افتراضية", "حفظ أغاني", "الاستماع السلبي"], correct: 1, explanation: "أسلوب الافتراض وحل المشكلات: تأليف مشكلة وطلب حلول منها، مما ينشط اللغة الاستدلالية والتعبيرية." },
+        { text: "أثناء تقييم طفل عمره 5 سنوات، لاحظت أنه لا يستخدم أدوات الربط (ثم، و، لأن) ويرتب جملًا متقطعة. أي من مكونات تحليل العينة يجب التركيز عليها؟", options: ["التحليل الفونولوجي فقط", "المرجع والربط والتماسك النصي", "المستوى الصرفي فقط", "الذاكرة البصرية"], correct: 1, explanation: "الربط (أدوات العطف والوصل) والمرجع هي أدوات موضوعية ولغوية تُظهر تماسك الخطاب." },
+        { text: "يريد فاحص قياس قدرة طفل على فهم المعنى من السياق عبر استخدام مقارنات خاطئة مثل 'العصفور أكبر من الطائرة'. أي أسلوب من أساليب تحديد مستوى المعاني يستخدم؟", options: ["إجراء مقارنات خاطئة", "طرح مجموعة كلمات واستخدامها بشكل خاطئ", "طلب جمع أغراض", "الاحتجاج"], correct: 0, explanation: "النص: من أساليب تحديد مستوى المعاني 'إجراء مقارنات خاطئة (مثل: العصفور أكبر من الطائرة)' لاختبار الفهم المنطقي." },
+        { text: "ما عدد فقرات نموذج تقييم مهارات اللغة وتأخر الكلام (الذي يغطي من الميلاد حتى 6 سنوات)؟", options: ["80 فقرة", "100 فقرة", "110 فقرة", "130 فقرة"], correct: 2, explanation: "نموذج تقييم مهارات اللغة يتألف من 110 فقرة تغطي الفئات العمرية المختلفة حتى 6 سنوات." },
+        { text: "عند تطبيق مقياس تقييم المهارات اللغوية، كم محاولة تُعطى للطفل وما رمز النجاح؟", options: ["محاولة واحدة (+)", "ثلاث محاولات، (+) إذا تمكن", "محاولتان, صح/خطأ", "أربع محاولات وتسجيل الدرجة"], correct: 1, explanation: "الإجراءات: يعطى الطفل ثلاث محاولات، (+) إذا تمكن من القيام بالسلوك النهائي." },
+        { text: "إذا أراد أخصائي قياس قدرة الطفل على تغيير أسلوب حديثه بناءً على الشخص الذي يتحدث معه (الأم مقابل الأخصائي)، فأي مكون من تحليل العينة يركز على هذه المهارة؟", options: ["المحتوى المعجمي", "التنويع في استخدام الأساليب (pragmatic variation)", "العمليات الصوتية", "طول الجملة"], correct: 1, explanation: "النص: 'التنويع في استخدام الأساليب: ملاحظة قدرة الطفل على تغيير أسلوب حديثه بناء على الموقف ونوع المتلقي'." },
+        { text: "أي من الاختبارات الـ12 في بطارية Illinois يعتبر اختباراً احتياطياً إلى جانب اختبار التركيب الصوتي؟", options: ["الاستقبال السمعي", "الإكمال السمعي", "التعبير اللفظي", "الترابط البصري"], correct: 1, explanation: "النص يذكر: اختبار الإكمال السمعي يُعد اختباراً احتياطياً لتقييم إكمال مفردات ناقصة." },
+        { text: "في تحليل العينة، عندما يقوم الطفل بحذف الصوت الساكن في مؤخرة المقطع (مثل: قطة -> قط)، أي عملية فونولوجية من قسم بناء المقاطع تحدث؟", options: ["المساواة", "حذف الصوت الساكن في مؤخرة المقطع", "الاستبدال", "التخفيف من التتابع"], correct: 1, explanation: "العمليات الفونولوجية في بناء المقاطع تشمل: حذف الصوت الساكن في مؤخرة المقطع، التكرار، التخفيف." },
+        { text: "أي مما يلي يُعد شرطاً أساسياً عند اختيار المواد والألعاب لجمع العينة اللغوية لعمر سنتين؟", options: ["مجسمات بلاستيكية، أطباق، ألعاب متحركة، دمية", "كتب مصورة وملابس", "مكعبات وألعاب تركيب", "أدوات معملية"], correct: 0, explanation: "النص: من سنتين: مجسمات بلاستيكية، أطباق، ألعاب متحركة، دمية. كل مرحلة عمرية لها مواد مناسبة." },
+        { text: "ما الذي يجب على الأخصائي فعله إذا لم تتوفر أجهزة تسجيل صوتي أو تصوير أثناء جمع العينة؟", options: ["إلغاء التقييم", "وصف السلوكيات غير اللغوية وكتابة ملاحظات دقيقة", "الاعتماد على الذاكرة فقط", "سؤال الوالدين بعد الجلسة"], correct: 1, explanation: "النص: في حالة عدم توفر التصوير، على المعالج وصف السلوكيات غير اللغوية." },
+        { text: "اختبار تكميل القواعدي السمعي يتضمن كم فقرة وكم درجة لكل إجابة صحيحة؟", options: ["42 فقرة، درجتان", "30 فقرة، درجة واحدة لكل إجابة صحيحة", "40 فقرة، نصف درجة", "28 فقرة، درجة"], correct: 1, explanation: "اختبار تكميل القواعدي السمعي: 30 فقرة تُعطى عليها درجة واحدة لكل إجابة صحيحة." },
+        { text: "أي من استراتيجيات جمع العينات يشجع الطفل على الاحتجاج بطريقة طبيعية مثل سحب دمية منه؟", options: ["الاختيار", "الاحتجاج", "التوقع", "إلقاء التحية"], correct: 1, explanation: "أسلوب الاحتجاج: بطرق مختلفة كالحصول على دميته أو ألعابه مما يحفز اللغة التعبيرية الاعتراضية." },
+        { text: "في تحليل العينة البنائي (الاتجاه الوصفي)، ما الذي يدرسه الأخصائي تحديداً؟", options: ["عدد المورفيمات", "ترتيب الكلمات، استخدام حركات الضبط، وأنواع الجمل", "المفردات النادرة", "السرعة الصوتية"], correct: 1, explanation: "الاتجاه الوصفي يدرس بناء الجمل من حيث ترتيب الكلمات، استخدام حركات الضبط، وأشكال الجمل المختلفة (استفهامية، نفي)." },
+        { text: "أثناء تطبيق مقياس المهارات اللغوية، متى يجب على الفاحص تسجيل (-) في كراسة الإجابات؟", options: ["عند رفض الطفل الإجابة", "إذا لم يتمكن الطفل من القيام بالسلوك بعد ثلاث محاولات", "إذا أدى السلوك بشكل جزئي", "إذا تشتت انتباهه"], correct: 1, explanation: "الإجراءات: (-) إذا لم يتمكن من القيام بالسلوك (أي بعد ثلاث محاولات غير ناجحة)." },
+        { text: "ما العمر الزمني الذي تغطيه البعد الثامن في نموذج تقييم المهارات اللغوية (من حيث الفقرات)؟", options: ["من سنة إلى سنتين", "من 3 سنوات حتى 4 سنوات", "من 4 إلى 5 سنوات", "من 5 إلى 6 سنوات"], correct: 1, explanation: "البعد الثامن: من 3 سنوات حتى 4 سنوات ويشمل فقرات محددة." },
+        { text: "أي من العمليات التالية تعتبر شكلاً من أشكال 'المساواة' الفونولوجية؟", options: ["حذف صوت", "تأثر الأصوات ببعضها (من الأمام للخلف أو العكس)", "تكرير المقطع", "إضافة حرف علة"], correct: 1, explanation: "النص: 'المساواة: تأثر الأصوات ببعضها (من الأمام للخلف أو من الخلف للأمام)'." },
+        { text: "عند تحليل العينة، ما الفرق بين 'المرجع' و 'الحذف' كأدوات ربط موضوعي ولغوي؟", options: ["المرجع هو الارتكاز على فكرة لبناء جمل متعددة، والحذف هو حذف أجزاء معتمدا على السياق المشترك", "المرجع يعني استخدام الضمائر فقط، والحذف يعني الصمت", "لا فرق", "المرجع للتقديم والحذف للتأخير"], correct: 0, explanation: "النص: المرجع: القدرة على الارتكاز على فكرة وبناء أكثر من جملة. الحذف: حذف أجزاء اعتماداً على العناصر المشتركة بين المتحاورين." },
+        { text: "إذا بدأ الطفل حواراً باستخدام 'شوف... شوف' وجذب انتباه الفاحص بالنظر، أي مهارة من مهارات بدء الحوار أظهرها؟", options: ["إثارة انتباه السامع واستخدام بداية مثيرة", "تجنب التواصل", "الاحتجاج", "التكرار اللاإرادي"], correct: 0, explanation: "تحليل مهارات التواصل: ملاحظة قدرة الطفل على إثارة انتباه السامع، استخدام البداية المثيرة، ومهارة التواصل بالنظر." },
+        { text: "أي من الاختبارات يقيس قدرة الطفل على إدراك العلاقة بين الصور المتجانسة أو ذات العلاقة (غير اللفظية)؟", options: ["الترابط السمعي", "الترابط البصري", "الاستقبال البصري", "التذكر البصري"], correct: 1, explanation: "اختبار الترابط البصري يهدف إلى قياس قدرة الطفل الإدراكية على الربط بين المثيرات البصرية المتجانسة أو ذات العلاقة." },
+        { text: "لماذا يُفضل وجود أكثر من ملاحظ (أخصائيين) أثناء جمع العينة اللغوية وتسجيلها؟", options: ["لزيادة الدقة وتقليل التحيز ولتسجيل السلوكيات غير اللغوية دون إزعاج الطفل", "لأن الطفل يخاف من شخص واحد", "لتصوير الفيديو فقط", "لأن العينة تطول"], correct: 0, explanation: "النص: يفضل وجود أكثر من ملاحظ دون إزعاج الطفل، مما يسمح بتغطية شاملة للسلوكيات اللفظية وغير اللفظية." }
+    ];
+
+    // ============================================================
+    // الفصل الرابع: 30 سؤالاً عن تحليل العينات المتقدم، النماذج والتقارير
+    // ============================================================
+    const chapter4Questions = [
+        { text: "أثناء تحليل عينة طفل عمره 4 سنوات، لاحظت أنه يستخدم جملًا قصيرة لكنه يستطيع سرد قصة بترابط بسيط. أي مستوى من مستويات التحليل يعطي مؤشرًا على التماسك النصي؟", options: ["التحليل الصرفي", "أدوات الربط والمرجع والحذف", "العمليات الفونولوجية", "معدل طول الكلمة"], correct: 1, explanation: "التماسك النصي يُقيّم من خلال المرجع (الارتكاز على فكرة)، الحذف (اعتماداً على السياق)، والربط باستخدام أدوات العطف." },
+        { text: "أي من استراتيجيات جمع العينات (أساليب المحادثة) تتضمن قيام الأخصائي بعمل مكالمة هاتفية باستخدام لعبة الهاتف؟", options: ["الافتراض وحل المشكلات", "إلقاء التحية", "الاحتجاج", "التعليل المنطقي"], correct: 1, explanation: "إلقاء التحية من خلال الألعاب أو مكالمات هاتفية بلعبة الهاتف لتحفيز اللغة الاجتماعية." },
+        { text: "ما الذي يُقصد بـ 'الشفافية اللغوية مقابل السياق' أثناء تحليل العينة من حيث بناء الاستنتاج؟", options: ["قدرة الطفل على فهم المعنى بالاعتماد على الموقف والسياق", "عدد الكلمات المنطوقة", "سرعة الكلام", "وضوح مخارج الحروف"], correct: 0, explanation: "النص: القدرة على فهم المعنى اعتماداً على السياق والموقف، وهي جزء من تحليل المعلومات المقدمة ووسيلة الطفل." },
+        { text: "عند تحليل عينة طفل، وجد الأخصائي أن الطفل يتجنب استخدام بعض الكلمات التي تحتوي على صوت 'س' ويستبدلها بكلمات أخرى. ما الاستراتيجية الفونولوجية التي يستخدمها؟", options: ["استراتيجية التجنب (الهروب من بعض الكلمات أو الأصوات)", "التوقيف", "المساواة", "التخفيف"], correct: 0, explanation: "الاستراتيجيات الفونولوجية تشمل 'التجنب، الهروب من بعض الكلمات أو الأصوات'." },
+        { text: "في نموذج تقييم المهارات اللغوية، كم عدد الأبعاد العمرية (الفترات) من الميلاد حتى 6 سنوات؟", options: ["5 أبعاد", "8 أبعاد", "10 أبعاد", "12 بُعداً"], correct: 2, explanation: "الجدول يوضح 10 أبعاد عمرية تبدأ من الميلاد وحتى 6 سنوات." },
+        { text: "أي من الآتي يصف بدقة الغرض من استمارات التسجيل في نهاية الفصل الرابع؟", options: ["معلومات نظرية جديدة", "أوراق عمل لتوثيق نتائج تطبيق المقياس ومتابعة التطور عبر الزمن", "إرشادات للوالدين", "أسئلة للطفل"], correct: 1, explanation: "النص: استمارات لتسجيل نتائج التقييم، متابعة تطور الطفل عبر الزمن، وليست معلومات نظرية جديدة." },
+        { text: "إذا قام الطفل بإضافة وصف وظيفي لشيء مثل 'المسمار يُستخدم لتثبيت الخشب' في اختبار التعبير اللفظي، فأي معيار من المعايير الستة أظهر؟", options: ["اللون فقط", "الوظيفة والمقارنة الضمنية", "التصنيف", "الشكل"], correct: 1, explanation: "معايير التقييم: الوظيفة من المعايير الأساسية، بالإضافة إلى إمكانية مقارنتها بغيره." },
+        { text: "في اختبار التذكر البصري التسلسلي، ما السبب في استخدام أشكال لا معنى لها بدلاً من أشكال مألوفة؟", options: ["لجعل الاختبار أكثر صعوبة", "لقياس الذاكرة البصرية المجردة دون تأثير التسمية اللفظية", "لتقليل وقت الاختبار", "لإرباك الطفل"], correct: 1, explanation: "استخدام أشكال لا معنى لها يمنع التشفير اللفظي، ويقيس الذاكرة البصرية الخالصة." },
+        { text: "أي من مكونات تحليل العينة يركز على دراسة 'اللغة المجازية، ترابط الجمل، والمفردات'؟", options: ["الشكل (الفونولوجي-النحوي)", "المحتوى (مستوى المعاني)", "الاستخدام الوظيفي", "بناء المقطع"], correct: 1, explanation: "المحتوى: يشمل اللغة المجازية، ترابط الجمل، والمفردات (مستوى المفردة والجملة)." },
+        { text: "عند الحكم على مطابقة ومنطقية استخدام الطفل للغة، يجب مراعاة عناصر كثيرة. أي عنصر غير مناسب من القائمة؟", options: ["العمر والجنس والبيئة اللغوية", "الحالة الاجتماعية والاقتصادية", "سرعة الاستجابة اللفظية بالمللي ثانية", "الوسيلة المستخدمة (نظام التشفير)"], correct: 2, explanation: "العناصر المذكورة: العمر، السلالة، البلد، الحالة الاجتماعية، جنس الطفل، البيئة اللغوية، الوسيلة المستخدمة. السرعة ليست مذكورة." },
+        { text: "أي من العمليات الفونولوجية التالية تندرج تحت 'تخفيف التتابع بين السواكن'؟", options: ["إضافة حرف علة بين ساكنين", "حذف ساكن من مجموعة سواكن", "تبديل موقع ساكن", "إطالة الصوت"], correct: 1, explanation: "التخفيف من التتابع بين السواكن يعني معالجة مجموعات الأصوات الساكنة المتجاورة (غالباً بالحذف أو الإضافة)." },
+        { text: "لاحظت أن طفلاً في سن 3 سنوات لا يستطيع تغيير أسلوب حديثه بين التحدث مع أمه ومع طفل آخر في نفس العمر. أي جانب من جوانب الاستخدام البراجماتي يحتاج تدخلاً؟", options: ["التنويع في استخدام الأساليب حسب الموقف والمتلقي", "الذاكرة العاملة", "الوعي الفونولوجي", "المدى المعجمي"], correct: 0, explanation: "التنويع في استخدام الأساليب: ملاحظة قدرة الطفل على تغيير أسلوب حديثه بناء على الموقف ونوع المتلقي (نقص هذه المهارة يشير لضعف براجماتي)." },
+        { text: "ما عدد الفقرات الخاصة بالبعد السابع (من سنتين حتى 3 سنوات) في نموذج تقييم المهارات اللغوية؟", options: ["10 فقرات", "8 فقرات", "15 فقرة", "20 فقرة"], correct: 2, explanation: "الجدول: البعد السابع (سنتان إلى 3 سنوات) عدد فقراته 15 فقرة." },
+        { text: "أي من أهداف تسجيل العينة يشير إلى ضرورة وصف الإشارات والأصوات الصادرة عن الطفل؟", options: ["توصيف العينة بالكتابة الصوتية", "تحليل المورفيمات", "تحليل السياق", "تقييم الذاكرة"], correct: 0, explanation: "توصيف العينة: يجب توصيف كافة الإشارات والكلمات والأصوات الصادرة عن الطفل باستخدام الكتابة الصوتية." },
+        { text: "إذا تحدث الطفل في جلسة جمع العينة عن موضوع لا يمت للصلة بالسؤال السابق فجأة، أي مهارة من مهارات الحوار يحتاج إلى تطوير؟", options: ["تحديث الموضوع والالتزام بأدبيات الحوار", "المرجع", "الاستقبال السمعي", "الذاكرة البصرية"], correct: 0, explanation: "مهارات الحوار تشمل: تحديث الموضوع الذي يريد أن يتحدث فيه والالتزام بأدبيات الحوار (الدقة، عدم التشتت والاستطراد)." },
+        { text: "ما هي قاعدة التوقف في اختبار التركيب الصوتي؟", options: ["بعد فشل الطفل في 3 إجابات فاشلة متتالية", "بعد 5 دقائق", "بعد 10 فقرات فقط", "لا يوجد توقف"], correct: 0, explanation: "اختبار التركيب الصوتي: 32 فقرة، ويتوقف الفحص بعد 3 إجابات فاشلة متتالية." },
+        { text: "أي من أساليب تحديد مستوى المعاني يتضمن طرح مجموعة من الكلمات ثم استخدامها بشكل خاطئ لرؤية رد فعل الطفل؟", options: ["إجراء مقارنات خاطئة", "طرح مجموعة كلمات واستخدامها بشكل خاطئ", "طلب جمع أغراض خاصة بمجموعة", "الافتراض"], correct: 1, explanation: "النص: من أساليب تحديد مستوى المعاني: طرح مجموعة من الكلمات ثم استخدامها بشكل خاطئ لرؤية رد فعل الطفل." },
+        { text: "عند تحليل عينة طفل يعاني من تأخر لغوي، ماذا يعني 'السلوك الاجتماعي مقابل غير الاجتماعي' في تحليل مواقف التواصل؟", options: ["تحديد ما إذا كان مقصود الطفل هو التواصل مع الآخرين أم لا", "معرفة عدد الكلمات", "قياس مستوى القلق", "تحليل النطق"], correct: 0, explanation: "السلوك الاجتماعي مقابل غير الاجتماعي: تحديد ما إذا كان مقصود الطفل هو التواصل مع الآخرين أم لا." },
+        { text: "أي من الاختبارات التالية يتكون من 42 فقرة ويتوقف بعد الفشل في 3 فقرات متتالية؟", options: ["الترابط السمعي", "الاستقبال البصري", "التذكر السمعي", "التركيب الصوتي"], correct: 0, explanation: "اختبار الترابط السمعي: يشمل 42 فقرة ويتوقف بعد الفشل في 3 فقرات متتالية." },
+        { text: "كيف يُحسب 'معدل طول الكلمة' في الاتجاه الكمي لتحليل العينة؟", options: ["بقسمة عدد الجمل على عدد الكلمات", "بقسمة عدد الصوتيات أو المورفيمات على الكلمات المنطوقة", "بضرب عدد المقاطع في 2", "بطرح عدد الأخطاء"], correct: 1, explanation: "الاتجاه الكمي: قياس معدل طول الكلمة بقسمة عدد الصوتيات على الكلمات المنطوقة (أو حساب المورفيمات)." },
+        { text: "أي من المواد الموصى بها لجمع العينة من طفل في سن المدرسة الابتدائية؟", options: ["مجسمات بلاستيكية فقط", "أدوات ومواد تتناسب مع الهدف التعليمي", "ألعاب حظائر الحيوانات", "الدمى القماشية"], correct: 1, explanation: "النص: سن المدرسة: أدوات ومواد تتناسب مع الهدف." },
+        { text: "إذا كان الطفل يواجه صعوبة في 'الخروج بسلاسة من مأزق اختيار موضوع غير مناسب'، فأي مهارة من مهارات إدارة الحوار ضعيفة؟", options: ["بدء الحوار", "التعامل مع مستجدات الحوار", "إغلاق الحوار", "تقليد الآخرين"], correct: 1, explanation: "مهارة التعامل مع مستجدات الحوار: قدرة الطفل على الخروج بسلاسة من مأزق اختيار موضوع غير مناسب." },
+        { text: "ما الفرق الأساسي بين اختبار التعبير اللفظي واختبار التعبير العملي في بطارية إلينوي؟", options: ["الأول يقيس الكلام والثاني يقيس الكتابة", "الأول يقيس الوصف اللفظي والثاني التعبير الحركي العملي", "الاثنان متطابقان", "الأول للمفردات والثاني للقواعد"], correct: 1, explanation: "التعبير اللفظي: تفسير وشرح الأشياء لفظياً. التعبير العملي: التعبير يدوياً أو عملياً لبيان استخدام الأشياء." },
+        { text: "لماذا يجب على الأخصائي الإسراع في تحليل العينة بعد تسجيلها؟", options: ["لتجنب نسيان التفاصيل الدقيقة والسلوكيات غير اللفظية", "لإنهاء التقرير بسرعة", "لإرضاء الإدارة", "لا سبب محدد"], correct: 0, explanation: "النص: يجب على الأخصائي الإسراع في تحليل العينة لضمان دقة المعلومات وسلامة التوصيف." },
+        { text: "أي من الاستراتيجيات التالية تندرج ضمن 'التوقع' كأسلوب من أساليب المحادثة المحفزة؟", options: ["أنا محتار أعمل إيه؟ ماذا سيحصل الآن؟", "اختر بين هاتين الصورتين", "صف لي هذه الدمية", "غني أغنية"], correct: 0, explanation: "أسلوب التوقع: 'أنا محتار أعمل إيه؟ ماذا سيحصل الآن؟' يحفز الطفل على التعبير عن التوقعات." },
+        { text: "في نموذج تقييم المهارات اللغوية، كم عدد الفقرات في البعد التاسع (4-5 سنوات)؟", options: ["14 فقرة", "12 فقرة", "10 فقرات", "11 فقرة"], correct: 1, explanation: "الجدول: البعد التاسع (4 إلى 5 سنوات) = 14 فقرة (ولكن بعض النسخ تذكر 14 بدقة). تحقق: البعد التاسع 14 فقرة." },
+        { text: "ما أهمية 'تسجيل ما يدور داخل الجلسة بالكتابة الصوتية' في توصيف العينة؟", options: ["لتوثيق النطق والأصوات بدقة عالية", "لجعل التقرير طويلاً", "لإرهاق الأخصائي", "لتحليل العلاقات الأسرية"], correct: 0, explanation: "الكتابة الصوتية تتيح تحليل الأخطاء الفونولوجية والعمليات الصوتية بدقة." },
+        { text: "إذا قام الطفل باستخدام إيماءات الرأس والإشارات أكثر من الكلمات أثناء اللعب، أي جانب من جوانب العينة يحتاج إلى تحليل دقيق؟", options: ["الوسائل غير اللفظية مقابل اللفظية وتحديد سبب استخدامها", "سرعة الكلام", "طول الجملة فقط", "القواعد النحوية"], correct: 0, explanation: "التحليل الوظيفي: تحديد سبب استخدام التعبير والوسائل المستخدمة (لفظية أو غير لفظية)." },
+        { text: "أي من التالي يعتبر مؤشراً على ضعف في 'البناء الاستنتاجي' أثناء تحليل العينة؟", options: ["عدم القدرة على استنتاج علاقات سببية من جمل معينة", "نطق خاطئ للحروف", "قلة عدد الكلمات", "سرعة عالية في الكلام"], correct: 0, explanation: "بناء الاستنتاج من خلال الجمل المطروحة: المعلومات التي يقدمها الطفل وقدرته على الربط المنطقي." },
+        { text: "ما العدد الإجمالي للفقرات في الأداة الكاملة لتقييم مهارات اللغة من الميلاد حتى 6 سنوات؟", options: ["110 فقرة كما هو موضح بالجدول", "85 فقرة", "97 فقرة", "120 فقرة"], correct: 0, explanation: "الجدول يوضح المجموع 110 فقرة موزعة على 10 أبعاد عمرية." },
+        { text: "لماذا يراعى تطبيق مقياس المهارات اللغوية على فترات زمنية متقطعة؟", options: ["لمقارنة أداء الطفل عبر الزمن ورصد التطور", "لإرهاق الطفل", "لجعل الاختبار طويلاً", "لتطبيق اختبارات مختلفة"], correct: 0, explanation: "النص: يراعى تطبيق المقياس على فترات زمنية متقطعة لتتبع النمو ومقارنة الأداء." }
+    ];
+
+    const chapters = [chapter3Questions, chapter4Questions];
+    let currentChapter = 0;
+    let answers = JSON.parse(localStorage.getItem('speech_advanced_answers')) || { 0: {}, 1: {} };
+    let darkMode = localStorage.getItem('darkModeAdvanced') === 'true';
+
+    function saveAnswers() { localStorage.setItem('speech_advanced_answers', JSON.stringify(answers)); }
+    function applyDarkMode() { if(darkMode) document.body.classList.add('dark'); else document.body.classList.remove('dark'); localStorage.setItem('darkModeAdvanced', darkMode); }
+
+    function updateProgress() {
+        const chapAnswers = answers[currentChapter];
+        const total = chapters[currentChapter].length;
+        let solved = Object.keys(chapAnswers).filter(k => chapAnswers[k] && chapAnswers[k].selected !== undefined).length;
+        let percent = (solved/total)*100;
+        document.getElementById('progressPercent').innerText = Math.round(percent)+'%';
+        document.getElementById('progressFill').style.width = percent+'%';
+        document.getElementById('solvedCount').innerText = solved;
+        document.getElementById('remainingCount').innerText = total - solved;
+        document.getElementById('totalCountSpan').innerText = total;
+    }
+
+    function generateChapterReport() {
+        const questions = chapters[currentChapter];
+        const chapAnswers = answers[currentChapter];
+        let correct = 0, wrong = 0;
+        let weak = [], strong = [];
+        for(let i=0; i<questions.length; i++) {
+            let ans = chapAnswers[i];
+            if(ans && ans.selected === ans.correct) { correct++; strong.push(questions[i].text.substring(0,45)); }
+            else if(ans && ans.selected !== ans.correct) { wrong++; weak.push(questions[i].text.substring(0,45)); }
+        }
+        let percent = (correct/questions.length)*100;
+        let reportHtml = `<div class="report-card"><h3>📈 تقرير الفصل ${currentChapter+1} الذكي</h3>
+        <p>🎯 الإجابات الصحيحة: ${correct}/${questions.length} (${Math.round(percent)}%)</p>
+        <p>💪 نقاط القوة: ${strong.slice(0,4).join(' - ') || 'لم يتم حل أسئلة كافية'}</p>
+        <p>⚠️ نقاط الضعف والمفاهيم للمراجعة: ${weak.slice(0,5).join(' - ') || 'لا توجد أخطاء، ممتاز!'}</p>
+        <p>📚 توصيات: ${weak.length > 0 ? 'ركز على اختبارات (التركيب الصوتي، التعبير العملي، وتحليل المحتوى). قم بمراجعة استراتيجيات جمع العينات والعمليات الفونولوجية.' : 'أداء متميز. انتقل للمراجعة الشاملة بين الفصلين.'}</p></div>`;
+        document.getElementById('reportContainer').innerHTML = reportHtml;
+        if(currentChapter === 1) generateFinalReport();
+    }
+
+    function generateFinalReport() {
+        let totalCorrect = 0, totalQuestions = 60;
+        for(let ch=0; ch<2; ch++) {
+            let qs = chapters[ch];
+            let ans = answers[ch];
+            for(let i=0;i<qs.length;i++) if(ans[i] && ans[i].selected === ans[i].correct) totalCorrect++;
+        }
+        let percentFinal = (totalCorrect/60)*100;
+        let strongArea = (answers[0] && Object.keys(answers[0]).length > 15 ? 'الفصل الثالث (الاختبارات)' : 'الفصل الرابع (التحليل)');
+        let finalHtml = `<div class="report-card" style="margin-top:20px; background: linear-gradient(145deg,#e6f7ff,#cce5ff);"><h3>🏆 التقرير الشامل للفصلين (الثالث والرابع)</h3>
+        <p>الدرجة الكلية: ${totalCorrect}/60 (${Math.round(percentFinal)}%)</p>
+        <p>نسبة النجاح: ${percentFinal >= 60 ? '✔️ ناجح' : '❌ يحتاج إعادة'}</p>
+        <p>أقوى المحاور: ${strongArea} </p>
+        <p>أضعف المحاور: ${percentFinal < 70 ? 'التحليل البنائي والعمليات الفونولوجية واختبارات التذكر' : 'جميع المحاور قوية'}</p>
+        <p>تحليل الأداء: ${percentFinal>=80 ? 'متقدم جداً' : (percentFinal>=60 ? 'جيد، قابل للتحسين' : 'ضعيف، يوصى بإعادة دراسة أدوات Illinois واستراتيجيات تحليل العينة')}</p>
+        <p>التوصيات النهائية: مراجعة جداول الأعمار لاختبارات المهارات اللغوية، والتمييز بين الاختبارات السمعية والبصرية، والتدرب على تحليل العينات باستخدام العمليات الصوتية.</p></div>`;
+        document.getElementById('reportContainer').innerHTML += finalHtml;
+    }
+
+    function renderQuestions() {
+        const container = document.getElementById('questionsContainer');
+        const questions = chapters[currentChapter];
+        const chapAnswers = answers[currentChapter];
+        let html = `<div class="questions-grid">`;
+        for(let idx=0; idx<questions.length; idx++) {
+            let q = questions[idx];
+            let saved = chapAnswers[idx];
+            let selectedIdx = saved ? saved.selected : undefined;
+            let isLocked = selectedIdx !== undefined;
+            let correctIdx = q.correct;
+            let optionsHtml = '';
+            for(let optIdx=0; optIdx<q.options.length; optIdx++) {
+                let addClass = '';
+                if(isLocked) {
+                    if(optIdx === correctIdx) addClass = 'option-correct';
+                    else if(optIdx === selectedIdx && selectedIdx !== correctIdx) addClass = 'option-wrong';
+                }
+                optionsHtml += `<div class="option-btn ${addClass}" data-qidx="${idx}" data-optidx="${optIdx}" data-locked="${isLocked}">${q.options[optIdx]}</div>`;
+            }
+            let feedbackHtml = saved?.feedback ? `<div class="feedback">💡 ${saved.feedback}</div>` : '';
+            html += `<div class="question-card" id="qcard-${idx}"><div class="question-text">${idx+1}. ${q.text}</div><div class="options">${optionsHtml}</div>${feedbackHtml}</div>`;
+        }
+        html += `</div>`;
+        container.innerHTML = html;
+        attachEvents();
+        updateProgress();
+        generateChapterReport();
+    }
+
+    function attachEvents() {
+        document.querySelectorAll('.option-btn').forEach(btn => {
+            let isLocked = btn.dataset.locked === 'true';
+            if(!isLocked) btn.addEventListener('click', (e) => handleAnswer(btn));
+        });
+    }
+
+    function handleAnswer(btn) {
+        let qIdx = parseInt(btn.dataset.qidx);
+        let optIdx = parseInt(btn.dataset.optidx);
+        let questions = chapters[currentChapter];
+        let q = questions[qIdx];
+        let isCorrect = (optIdx === q.correct);
+        let explanation = q.explanation;
+        let correctText = q.options[q.correct];
+        let feedbackMsg = isCorrect ? `✅ صحيح! ${explanation}` : `❌ خطأ. الإجابة الصحيحة: "${correctText}". ${explanation}`;
+        answers[currentChapter][qIdx] = { selected: optIdx, correct: q.correct, feedback: feedbackMsg };
+        saveAnswers();
+        if(isCorrect) {
+            let card = document.getElementById(`qcard-${qIdx}`);
+            card.classList.add('celebrate');
+            setTimeout(()=>card.classList.remove('celebrate'), 600);
+        }
+        renderQuestions();
+    }
+
+    document.getElementById('darkModeToggle').addEventListener('click',()=>{ darkMode=!darkMode; applyDarkMode(); });
+    document.getElementById('resetProgressBtn').addEventListener('click',()=>{ if(confirm('مسح كل التقدم؟')){ answers={0:{},1:{}}; saveAnswers(); renderQuestions(); } });
+    document.querySelectorAll('.tab-btn').forEach(btn=>{
+        btn.addEventListener('click',(e)=>{
+            currentChapter = parseInt(btn.dataset.chapter);
+            document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+            btn.classList.add('active');
+            renderQuestions();
+        });
+    });
+    applyDarkMode();
+    renderQuestions();
+</script>
+</body>
+</html>
